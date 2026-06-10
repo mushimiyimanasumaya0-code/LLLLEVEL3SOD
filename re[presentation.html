@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html>
+<head>
+<metacharset="UTF-8">
+<title>Library System</title>
+<style>
+body{
+margin:0;
+font-family:Arial;
+display:flex;
+background:#eef2f5;
+}
+
+/* sidebar */
+.sidebar{
+width:220px;
+height:100vh;
+background:#2c3e50;
+color:white;
+padding:20px;
+}
+.sidebar h2{
+margin-bottom:20px;
+}
+.sidebar a{
+display:block;
+color:white;
+padding:10px;
+text-decoration:none;
+cursor:pointer;
+}
+.sidebar a:hover{
+background:#34495e;
+}
+/* main */
+.main{
+flex:1;
+padding:20px;
+}
+
+.card{
+display:inline-block;
+background:#3498db;
+color:white;
+padding:20px;
+margin:10px;
+border-radius:10px;
+width:180px;
+text-align:center;
+}
+
+.box{
+background:white;
+padding:15px;
+margin-top:15px;
+border-radius:10px;
+}
+
+input,select{
+padding:8px;
+margin:5px;
+}
+
+button{
+padding:8px 12px;
+background:#2980b9;
+color:white;
+border:none;
+cursor:pointer;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+margin-top:10px;
+}
+
+th,td{
+border-bottom:1px solid #ddd;
+padding:10px;
+}
+
+.hidden{display:none;}
+.status-available{color:green;font-weight:bold;}
+.status-borrowed{color:red;font-weight:bold;}
+</style>
+</head>
+<body>
+<div class="sidebar">
+    <!DOCTYPE html>
+    
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Library System</title>
+
+<style>
+body{
+margin:0;
+font-family:Arial;
+display:flex;
+background:#eef2f5;
+}
+/* sidebar */
+.sidebar{
+width:220px;
+height:100vh;
+background:#2c3e50;
+color:white;
+padding:20px;
+}
+
+.sidebar h2{
+margin-bottom:20px;
+}
+
+.sidebar a{
+display:block;
+color:white;
+padding:10px;
+text-decoration:none;
+cursor:pointer;
+}
+.sidebar a:hover{
+background:#34495e;
+}
+
+/* main */
+.main{
+flex:1;
+padding:20px;
+}
+
+.card{
+display:inline-block;
+background:#3498db;
+color:white;
+padding:20px;
+margin:10px;
+border-radius:10px;
+width:180px;
+text-align:center;
+}
+
+.box{
+background:white;
+padding:15px;
+margin-top:15px;
+border-radius:10px;
+}
+
+input,select{
+padding:8px;
+margin:5px;
+}
+
+button{
+padding:8px 12px;
+background:#2980b9;
+color:white;
+border:none;
+cursor:pointer;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+margin-top:10px;
+}
+
+th,td{
+border-bottom:1px solid #ddd;
+padding:10px;
+}
+
+.hidden{display:none;}
+
+.status-available{color:green;font-weight:bold;}
+.status-borrowed{color:red;font-weight:bold;}
+</style>
+
+</head>
+
+<body>
+
+<div class="sidebar">
+<h2> Library</h2>
+<a onclick="show('dashboard')">Dashboard</a>
+<a onclick="show('books')">Books</a>
+<a onclick="show('borrow')">Borrow</a>
+<a onclick="show('return')">Return</a>
+<a onclick="show('reports')">Reports</a>
+</div>
+
+<div class="main">
+
+<!-- DASHBOARD -->
+<div id="dashboard">
+<h1>Dashboard</h1>
+<div class="card" id="totalBooks"></div>
+<div class="card" id="borrowedBooks"></div>
+</div>
+
+<!-- BOOKS -->
+<div id="books" class="hidden">
+<h1>Books</h1>
+
+<div class="box">
+<input id="title" placeholder="Title">
+<input id="author" placeholder="Author">
+<button onclick="addBook()">Add</button>
+</div>
+
+<div class="box">
+<table id="bookTable"></table>
+</div>
+</div>
+
+<!-- BORROW -->
+<div id="borrow" class="hidden">
+<h1>Borrow Book</h1>
+<div class="box">
+<select id="borrowSelect"></select>
+<input id="student" placeholder="Student name">
+<button onclick="borrowBook()">Borrow</button>
+</div>
+</div>
+
+<!-- RETURN -->
+<div id="return" class="hidden">
+<h1>Return Book</h1>
+<div class="box">
+<select id="returnSelect"></select>
+<button onclick="returnBook()">Return</button>
+</div>
+</div>
+
+<!-- REPORTS -->
+<div id="reports" class="hidden">
+<h1>Reports</h1>
+<div class="box">
+<button onclick="filter('all')">All</button>
+<button onclick="filter('available')">Available</button>
+<button onclick="filter('borrowed')">Borrowed</button>
+
+<table id="reportTable"></table>
+</div>
+</div>
+
+</div>
+
+<script>
+let books = JSON.parse(localStorage.getItem("books")) || [];
+
+/* NAVIGATION */
+function show(page){
+["dashboard","books","borrow","return","reports"].forEach(p=>{
+document.getElementById(p).classList.add("hidden");
+});
+document.getElementById(page).classList.remove("hidden");
+loadAll();
+}
+
+/* ADD BOOK */
+function addBook(){
+let t = title.value.trim();
+let a = author.value.trim();
+
+if(!t || !a){
+alert("Fill all fields");
+return;
+}
+
+books.push({title:t,author:a,status:"available",student:""});
+localStorage.setItem("books",JSON.stringify(books));
+
+title.value="";
+author.value="";
+
+loadAll();
+}
+
+/* DISPLAY BOOKS */
+function displayBooks(){
+let html = "<tr><th>Title</th><th>Author</th><th>Status</th><th>Action</th></tr>";
+
+books.forEach((b,i)=>{
+html += `
+<tr>
+<td>${b.title}</td>
+<td>${b.author}</td>
+<td class="status-${b.status}">${b.status}</td>
+<td><button onclick="del(${i})">Delete</button></td>
+</tr>`;
+});
+
+bookTable.innerHTML = html;
+}
+
+/* DELETE */
+function del(i){
+books.splice(i,1);
+localStorage.setItem("books",JSON.stringify(books));
+loadAll();
+}
+
+/* BORROW */
+function borrowBook(){
+let i = borrowSelect.value;
+let s = student.value.trim();
+
+if(!s){
+alert("Enter student name");
+return;
+}
+
+books[i].status = "borrowed";
+books[i].student = s;
+
+localStorage.setItem("books",JSON.stringify(books));
+student.value="";
+loadAll();
+}
+
+/* RETURN */
+function returnBook(){
+let i = returnSelect.value;
+
+books[i].status = "available";
+books[i].student = "";
+
+localStorage.setItem("books",JSON.stringify(books));
+loadAll();
+}
+
+/* SELECTS */
+function loadSelects(){
+borrowSelect.innerHTML="";
+returnSelect.innerHTML="";
+
+books.forEach((b,i)=>{
+if(b.status=="available"){
+borrowSelect.innerHTML += `<option value="${i}">${b.title}</option>`;
+}else{
+returnSelect.innerHTML += `<option value="${i}">${b.title} (${b.student})</option>`;
+}
+});
+}
+
+/* REPORT */
+function filter(type){
+let html = "<tr><th>Title</th><th>Status</th><th>Student</th></tr>";
+
+books.forEach(b=>{
+if(type=="all" || b.status==type){
+html += `<tr><td>${b.title}</td><td>${b.status}</td><td>${b.student||"-"}</td></tr>`;
+}
+});
+
+reportTable.innerHTML = html;
+}
+
+/* DASHBOARD */
+function dashboard(){
+totalBooks.innerText = "Books: " + books.length;
+borrowedBooks.innerText = "Borrowed: " + books.filter(b=>b.status=="borrowed").length;
+}
+
+/* LOAD ALL */
+function loadAll(){
+displayBooks();
+loadSelects();
+filter("all");
+dashboard();
+}
+
+/* START */
+window.onload = loadAll;
+</script>
+
+</body>
+</html>
+<h2> Library</h2>
+
+<a onclick="show('dashboard')">Dashboard</a>
+<a onclick="show('books')">Books</a>
+<a onclick="show('borrow')">Borrow</a>
+<a onclick="show('return')">Return</a>
+<a onclick="show('reports')">Reports</a>
+</div>
+
+<div class="main">
+
+<!-- DASHBOARD -->
+<div id="dashboard">
+<h1>Dashboard</h1>
+<div class="card" id="totalBooks"></div>
+<div class="card" id="borrowedBooks"></div>
+</div>
+
+<!-- BOOKS -->
+<div id="books" class="hidden">
+<h1>Books</h1>
+
+<div class="box">
+<input id="title" placeholder="Title">
+<input id="author" placeholder="Author">
+<button onclick="addBook()">Add</button>
+</div>
+
+<div class="box">
+<table id="bookTable"></table>
+</div>
+</div>
+
+<!-- BORROW -->
+<div id="borrow" class="hidden">
+<h1>Borrow Book</h1>
+<div class="box">
+<select id="borrowSelect"></select>
+<input id="student" placeholder="Student name">
+<button onclick="borrowBook()">Borrow</button>
+</div>
+</div>
+
+<!-- RETURN -->
+<div id="return" class="hidden">
+<h1>Return Book</h1>
+<div class="box">
+<select id="returnSelect"></select>
+<button onclick="returnBook()">Return</button>
+</div>
+</div>
+
+<!-- REPORTS -->
+<div id="reports" class="hidden">
+<h1>Reports</h1>
+<div class="box">
+<button onclick="filter('all')">All</button>
+<button onclick="filter('available')">Available</button>
+<button onclick="filter('borrowed')">Borrowed</button>
+
+<table id="reportTable"></table>
+</div>
+</div>
+
+</div>
+
+<script>
+let=addBookJSON.parse(localStorage.getItem("books")) || [];
+
+/* NAVIGATION */
+function show(page){
+["dashboard","books","borrow","return","reports"].forEach(p=>{
+document.getElementById(p).classList.add("hidden");
+});
+document.getElementById(page).classList.remove("hidden");
+loadAll();
+}
+
+/* ADD BOOK */
+function addBook(){
+let t = title.value.trim();
+let a = author.value.trim();
+
+if(!t || !a){
+alert("Fill all fields");
+return;
+}
+
+books.push({title:t,author:a,status:"available",student:""});
+localStorage.setItem("books",JSON.stringify(books));
+
+title.value="";
+author.value="";
+
+loadAll();
+}
+
+/* DISPLAY BOOKS */
+function displayBooks(){
+let html = "<tr><th>Title</th><th>Author</th><th>Status</th><th>Action</th></tr>";
+
+books.forEach((b,i)=>{
+html += `
+<tr>
+<td>${b.title}</td>
+<td>${b.author}</td>
+<td class="status-${b.status}">${b.status}</td>
+<td><button onclick="del(${i})">Delete</button></td>
+</tr>`;
+});
+
+bookTable.innerHTML = html;
+}
+
+/* DELETE */
+function del(i){
+books.splice(i,1);
+localStorage.setItem("books",JSON.stringify(books));
+loadAll();
+}
+
+/* BORROW */
+function borrowBook(){
+let i = borrowSelect.value;
+let s = student.value.trim();
+
+if(!s){
+alert("Enter student name");
+return;
+}
+
+books[i].status = "borrowed";
+books[i].student = s;
+
+localStorage.setItem("books",JSON.stringify(books));
+student.value="";
+loadAll();
+}
+
+/* RETURN */
+function returnBook(){
+let i = returnSelect.value;
+
+books[i].status = "available";
+books[i].student = "";
+
+localStorage.setItem("books",JSON.stringify(books));
+loadAll();
+}
+
+/* SELECTS */
+function loadSelects(){
+borrowSelect.innerHTML="";
+returnSelect.innerHTML="";
+
+books.forEach((b,i)=>{
+if(b.status=="available"){
+borrowSelect.innerHTML += `<option value="${i}">${b.title}</option>`;
+}else{
+returnSelect.innerHTML += `<option value="${i}">${b.title} (${b.student})</option>`;
+}
+});
+}
+
+/* REPORT */
+function filter(type){
+let html = "<tr><th>Title</th><th>Status</th><th>Student</th></tr>";
+
+books.forEach(b=>{
+if(type=="all" || b.status==type){
+html += `<tr><td>${b.title}</td><td>${b.status}</td><td>${b.student||"-"}</td></tr>`;
+}
+});
+
+reportTable.innerHTML = html;
+}
+
+/* DASHBOARD */
+function dashboard(){
+totalBooks.innerText = "Books: " + books.length;
+borrowedBooks.innerText = "Borrowed: " + books.filter(b=>b.status=="borrowed").length;
+}
+
+/* LOAD ALL */
+function loadAll(){
+displayBooks();
+loadSelects();
+filter("all");
+dashboard();
+}
+
+/* START */
+window.onload = loadAll
+</script>
+
+</body>
+</html>
